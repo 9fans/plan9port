@@ -137,7 +137,7 @@ from32(char *a, mpint *b)
 	uchar *p;
 	int n, m;
 
-	for(; tab.t64[*(uchar*)a] != INVAL; a++)
+	for(; tab.t32[*(uchar*)a] != INVAL; a++)
 		;
 	n = a-buf;
 	mpbits(b, n*5);
@@ -145,6 +145,10 @@ from32(char *a, mpint *b)
 	if(p == nil)
 		return a;
 	m = dec32(p, n, buf, n);
+	if(m < 0){
+		free(p);
+		return a;
+	}
 	betomp(p, m, b);
 	free(p);
 	return a;
