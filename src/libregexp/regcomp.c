@@ -273,7 +273,8 @@ optimize(Reprog *pp)
 			cl->end = (void*)((char*)cl->end + diff);
 			break;
 		}
-		inst->u2.left = (void*)((char*)inst->u2.left + diff);
+		if (inst->u2.left)
+			inst->u2.left = (void*)((char*)inst->u2.left + diff);
 	}
 	npp->startinst = (void*)((char*)npp->startinst + diff);
 	return npp;

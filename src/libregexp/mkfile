@@ -20,6 +20,12 @@ HFILES=\
 test: test.$O $LIB
 	$CC -o test test.$O $LIB -L/usr/local/lib -lfmt -lutf
 
-test2: test2.$O $LIB
-	$CC -o test2 test2.$O $LIB -L/usr/local/lib -lfmt -lutf
+test2: test2.$O
+	$LD -o test2 test2.$O -lregexp9 -l9
+
+testempty: testempty.$O
+	$LD -o testempty testempty.$O -lregexp9 -l9
+
+regress:V: testempty
+	./testempty
 
