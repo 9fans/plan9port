@@ -9,6 +9,7 @@ struct x
 };
 
 struct x t[] = {
+	{ "", "", 0 },
 	{ "^[^!@]+$", "/bin/upas/aliasmail '&'", 0 },
 	{ "^local!(.*)$", "/mail/box/\\1/mbox", 0 },
 	{ "^plan9!(.*)$", "\\1", 0 },
