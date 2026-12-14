@@ -22,6 +22,7 @@ static Error errortab[] = {
 	{ "no such", ENOENT },
 	{ "not found", ENOENT },
 	{ "not implemented", ENOSYS},
+	{ "interrupted", EINTR},
 	{ "input/output", EIO },
 	{ "timeout", ETIMEDOUT },
 	{ "timed out", ETIMEDOUT },
