@@ -62,6 +62,7 @@
 int debug;
 char *aname = "";
 void fusedispatch(void*);
+void fuseinterrupt(FuseMsg*);
 Channel *fusechan;
 
 enum
@@ -1236,12 +1237,50 @@ struct {
 	{ FUSE_FSYNCDIR,	fusefsyncdir },
 	{ FUSE_ACCESS,		fuseaccess },
 	{ FUSE_CREATE,		fusecreate },
+	{ FUSE_INTERRUPT,	fuseinterrupt },
 };
+
+/*
+ * The requests being handled, so that FUSE_INTERRUPT can find the
+ * thread of one.  All the handler threads run in the fusedispatch
+ * proc, so the list needs no lock.
+ */
+typedef struct Fusereq Fusereq;
+struct Fusereq
+{
+	uvlong unique;
+	int tid;
+	Fusereq *next;
+};
+static Fusereq *fusereqs;
+
+/*
+ * Interrupt.  A process waiting on a request got a signal.  Flush
+ * the 9P request that the request's thread is waiting on, as the
+ * Plan 9 kernel does: the request then fails with EINTR, unless its
+ * reply came first.  If the request is already done, there is
+ * nothing to do.  FUSE_INTERRUPT has no reply.
+ */
+void
+fuseinterrupt(FuseMsg *m)
+{
+	struct fuse_interrupt_in *in;
+	Fusereq *r;
+
+	in = m->tx;
+	for(r=fusereqs; r; r=r->next)
+		if(r->unique == in->unique && r->tid != threadid()){
+			fsflush(fsys, r->tid);
+			break;
+		}
+	freefusemsg(m);
+}
 
 void
 fusethread(void *v)
 {
 	FuseMsg *m;
+	Fusereq r, **l;
 
 	m = v;
 	if((uint)m->hdr->opcode >= nelem(fusehandlers)
@@ -1249,7 +1288,16 @@ fusethread(void *v)
 		replyfuseerrno(m, ENOSYS);
 		return;
 	}
+	r.unique = m->hdr->unique;
+	r.tid = threadid();
+	r.next = fusereqs;
+	fusereqs = &r;
 	fusehandlers[m->hdr->opcode](m);
+	for(l=&fusereqs; *l; l=&(*l)->next)
+		if(*l == &r){
+			*l = r.next;
+			break;
+		}
 }
 
 void
