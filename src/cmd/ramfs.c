@@ -686,7 +686,7 @@ rwstat(Fid *f)
 	 * To change mode, must be owner or group leader.
 	 * Because of lack of users file, leader=>group itself.
 	 */
-	if(dir.mode!=~0 && r->perm!=dir.mode){
+	if(dir.mode!=(u32int)~0 && r->perm!=dir.mode){
 		if(strcmp(f->user, r->user) != 0)
 		if(strcmp(f->user, r->group) != 0)
 			return Enotowner;
@@ -709,7 +709,7 @@ rwstat(Fid *f)
 	}
 
 	/* all ok; do it */
-	if(dir.mode != ~0){
+	if(dir.mode != (u32int)~0){
 		dir.mode &= ~DMDIR;	/* cannot change dir bit */
 		dir.mode |= r->perm&DMDIR;
 		r->perm = dir.mode;
