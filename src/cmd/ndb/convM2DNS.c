@@ -122,6 +122,10 @@ gsym(Scan *sp)
 
 	if(sp->err)
 		return 0;
+	if(sp->ep - sp->p < 1){
+		sp->err = toolong;
+		return 0;
+	}
 	n = *(sp->p++);
 	if(sp->p+n > sp->ep){
 		sp->err = toolong;
@@ -151,6 +155,10 @@ gstr(Scan *sp)
 
 	if(sp->err)
 		return 0;
+	if(sp->ep - sp->p < 1){
+		sp->err = toolong;
+		return 0;
+	}
 	n = *(sp->p++);
 	if(sp->p+n > sp->ep){
 		sp->err = toolong;
@@ -209,11 +217,21 @@ gname(char *to, Scan *sp)
 	pointer = 0;
 	p = sp->p;
 	toend = to + Domlen;
-	for(len = 0; *p; len += pointer ? 0 : (n+1)){
+	for(len = 0; ; len += pointer ? 0 : (n+1)){
+		if(p >= sp->ep){
+			sp->err = toolong;
+			goto err;
+		}
+		if(*p == 0)
+			break;
 		if((*p & 0xc0) == 0xc0){
 			/* pointer to other spot in message */
 			if(pointer++ > 10){
 				sp->err = "pointer loop";
+				goto err;
+			}
+			if(sp->ep - p < 2){
+				sp->err = toolong;
 				goto err;
 			}
 			off = ((p[0]<<8) + p[1]) & 0x3ff;
@@ -226,6 +244,10 @@ gname(char *to, Scan *sp)
 			continue;
 		}
 		n = *p++;
+		if(sp->ep - p < n){
+			sp->err = toolong;
+			goto err;
+		}
 		if(len + n < Domlen - 1){
 			if(to + n > toend){
 				sp->err = toolong;
@@ -235,7 +257,7 @@ gname(char *to, Scan *sp)
 			to += n;
 		}
 		p += n;
-		if(*p){
+		if(p < sp->ep && *p){
 			if(to >= toend){
 				sp->err = toolong;
 				goto err;
