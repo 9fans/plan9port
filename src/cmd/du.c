@@ -71,7 +71,7 @@ du(char *name, Dir *dir)
 {
 	int fd, i, n;
 	Dir *buf, *d;
-	char file[256];
+	char file[4097];
 	vlong nk, t;
 
 	if(dir == nil)
@@ -92,7 +92,7 @@ du(char *name, Dir *dir)
 					t = k(d->length);
 					nk += t;
 					if(aflag) {
-						sprint(file, "%s/%s", name, d->name);
+						snprint(file, 4096, "%s/%s", name, d->name);
 						if(tflag) {
 							t = d->mtime;
 							if(uflag)
@@ -108,7 +108,7 @@ du(char *name, Dir *dir)
 				   strcmp(d->name, "..") == 0 ||
 				   seen(d))
 					continue;
-				sprint(file, "%s/%s", name, d->name);
+				snprint(file, 4096, "%s/%s", name, d->name);
 				t = du(file, d);
 				nk += t;
 				if(tflag) {
