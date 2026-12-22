@@ -325,6 +325,8 @@ readslave(Header *header, int colorspace)
 			header->Y = int2(b, 1);
 			header->X = int2(b, 3);
 			header->Nf =b[5];
+			if(header->Nf < 1 || header->Nf > nelem(header->comp))
+				jpgerror(header, "ReadJPG: can't handle %d-component frame", header->Nf);
 			for(i=0; i<header->Nf; i++){
 				header->comp[i].C = b[6+3*i+0];
 				nibbles(b[6+3*i+1], &H, &V);
