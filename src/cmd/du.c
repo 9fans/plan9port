@@ -71,7 +71,7 @@ du(char *name, Dir *dir)
 {
 	int fd, i, n;
 	Dir *buf, *d;
-	char file[4097];
+	char *file;
 	vlong nk, t;
 
 	if(dir == nil)
@@ -92,7 +92,10 @@ du(char *name, Dir *dir)
 					t = k(d->length);
 					nk += t;
 					if(aflag) {
-						snprint(file, 4096, "%s/%s", name, d->name);
+						file = smprint("%s/%s", name, d->name);
+						if (!file) {
+							err("malloc failure");
+						}
 						if(tflag) {
 							t = d->mtime;
 							if(uflag)
@@ -101,6 +104,7 @@ du(char *name, Dir *dir)
 						if(qflag)
 							t = d->qid.path;
 						print(fmt, t, file);
+						free(file);
 					}
 					continue;
 				}
@@ -108,7 +112,10 @@ du(char *name, Dir *dir)
 				   strcmp(d->name, "..") == 0 ||
 				   seen(d))
 					continue;
-				snprint(file, 4096, "%s/%s", name, d->name);
+				file = smprint("%s/%s", name, d->name);
+				if (!file) {
+					err("malloc failure");
+				}
 				t = du(file, d);
 				nk += t;
 				if(tflag) {
@@ -120,6 +127,7 @@ du(char *name, Dir *dir)
 					t = d->qid.path;
 				if(!sflag)
 					print(fmt, t, file);
+				free(file);
 			}
 			free(buf);
 		}
