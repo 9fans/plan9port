@@ -171,8 +171,10 @@ chat("%d %d\n", haveplan9, nojoliet);
 			s += root->xf->suspoff;
 			for(; n >= 4; s += l, n -= l){
 				l = s[2];
+				if(l < 4 || l > n)
+					break;
 				if(s[0] == 'E' && s[1] == 'R'){
-					if(!norock && s[4] == 10 && memcmp(s+8, "RRIP_1991A", 10) == 0)
+					if(!norock && l >= 18 && s[4] == 10 && memcmp(s+8, "RRIP_1991A", 10) == 0)
 						root->xf->isrock = 1;
 					break;
 				} else if(s[0] == 'C' && s[1] == 'E' && s[2] >= 28){
@@ -722,7 +724,9 @@ rzdir(Xfs *fs, Dir *d, int fmt, Drec *dp)
 					sysl--;
 				}
 				l = s[2];
-				if(s[0] == 'P' && s[1] == 'X' && s[3] == 1){
+				if(l < 4 || l > sysl)
+					break;
+				if(s[0] == 'P' && s[1] == 'X' && s[3] == 1 && l >= 8){
 					/* posix file attributes */
 					mode = l32(s+4);
 					d->mode = mode & 0777;
@@ -772,6 +776,10 @@ getcontin(Xdata *dev, uchar *p, uchar **s)
 	off = l32(p+12);
 	len = l32(p+20);
 	chat("getcontin %d...", bn);
+	if(off < 0 || len < 0 || off > Sectorsize || len > Sectorsize-off){
+		*s = 0;
+		return 0;
+	}
 	b = getbuf(dev, bn);
 	if(b == 0){
 		*s = 0;
