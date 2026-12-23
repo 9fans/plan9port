@@ -53,7 +53,7 @@ regexec1(Reprog *progp,	/* program to run */
 				s = p;
 				break;
 			case BOL:
-				if(s == bol)
+				if(s == bol || *(s-1) == '\n')
 					break;
 				p = utfrune(s, '\n');
 				if(p == 0 || (j->eol && p >= j->eol))
