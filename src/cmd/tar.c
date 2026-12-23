@@ -212,9 +212,15 @@ static char *
 pushclose(Pushstate *ps)
 {
 	Waitmsg *wm;
+	char buf[8192];
 
 	if (ps->fd < 0 || ps->rfd < 0 || !ps->open)
 		return "not open";
+
+	/* drain decompressor so it doesn't fail with EPIPE */
+	if (ps->input)
+		while (read(ps->rfd, buf, sizeof buf) > 0)
+			;
 	close(ps->rfd);
 	ps->rfd = -1;
 	ps->open = 0;
