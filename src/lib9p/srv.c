@@ -673,7 +673,7 @@ swstat(Srv *srv, Req *r)
 		respond(r, "wstat -- attempt to change dev");
 		return;
 	}
-	if((uchar)~r->d.qid.type || (ulong)~r->d.qid.vers || (uvlong)~r->d.qid.path){
+	if((uchar)~r->d.qid.type || (u32int)~r->d.qid.vers || (uvlong)~r->d.qid.path){
 		respond(r, "wstat -- attempt to change qid");
 		return;
 	}
@@ -681,7 +681,7 @@ swstat(Srv *srv, Req *r)
 		respond(r, "wstat -- attempt to change muid");
 		return;
 	}
-	if((ulong)~r->d.mode && ((r->d.mode&DMDIR)>>24) != (r->fid->qid.type&QTDIR)){
+	if((u32int)~r->d.mode && ((r->d.mode&DMDIR)>>24) != (r->fid->qid.type&QTDIR)){
 		respond(r, "wstat -- attempt to change DMDIR bit");
 		return;
 	}
