@@ -112,6 +112,10 @@ readfusemsg(void)
 		if(m->hdr->len < sizeof(struct fuse_forget_in))
 			goto bad;
 		break;
+	case FUSE_INTERRUPT:
+		if(m->hdr->len < sizeof(struct fuse_interrupt_in))
+			goto bad;
+		break;
 	case FUSE_GETATTR:
 		break;
 	case FUSE_SETATTR:

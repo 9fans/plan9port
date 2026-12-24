@@ -200,6 +200,46 @@ fssetroot(CFsys *fs, CFid *fid)
 	fs->root = fid;
 }
 
+static void*
+mkflush(void *v, uint oldtag)
+{
+	int n;
+	uchar *p;
+	Fcall tx;
+
+	USED(v);
+	memset(&tx, 0, sizeof tx);
+	tx.type = Tflush;
+	tx.oldtag = oldtag;
+	n = sizeS2M(&tx);
+	if((p = malloc(n)) == nil)
+		return nil;
+	if(convS2M(&tx, p, n) != n){
+		free(p);
+		werrstr("lib9pclient: sizeS2M convS2M mismatch");
+		return nil;
+	}
+	if(chatty9pclient)
+		fprint(2, "<- %F\n", &tx);
+	return p;
+}
+
+/*
+ * Flush the request that thread tid is waiting on, as in flush(5).
+ * That request fails with "interrupted", unless its reply came first.
+ */
+int
+fsflush(CFsys *fs, int tid)
+{
+	void *rpkt;
+
+	rpkt = muxflush(&fs->mux, (void*)(uintptr)tid, mkflush, nil);
+	if(rpkt == nil)
+		return -1;
+	free(rpkt);
+	return 0;
+}
+
 int
 _fsrpc(CFsys *fs, Fcall *tx, Fcall *rx, void **freep)
 {
@@ -222,7 +262,7 @@ _fsrpc(CFsys *fs, Fcall *tx, Fcall *rx, void **freep)
 		fprint(2, "%r\n");
 		return -1;
 	}
-	rpkt = muxrpc(&fs->mux, tpkt);
+	rpkt = muxrpcid(&fs->mux, tpkt, (void*)(uintptr)threadid());
 	free(tpkt);
 	if(rpkt == nil){
 		werrstr("muxrpc: %r");

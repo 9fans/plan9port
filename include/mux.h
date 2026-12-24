@@ -20,6 +20,11 @@ struct Muxrpc
 	void *p;
 	int waiting;
 	int async;
+	void *id;		/* names the rpc for muxflush */
+	int sent;		/* request is on the wire */
+	int done;		/* owner returned; tag held until the flush ends */
+	Muxrpc *flushing;	/* rpc that this rpc flushes */
+	Muxrpc *flushedby;	/* rpc that flushes this rpc */
 };
 
 struct Mux
@@ -54,6 +59,8 @@ void*	muxrpc(Mux*, void*);
 void	muxprocs(Mux*);
 Muxrpc*	muxrpcstart(Mux*, void*);
 int	muxrpccanfinish(Muxrpc*, void**);
+void*	muxrpcid(Mux*, void*, void*);
+void*	muxflush(Mux*, void*, void*(*)(void*, uint), void*);
 
 /* private */
 int	_muxsend(Mux*, void*);

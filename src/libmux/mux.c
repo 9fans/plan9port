@@ -15,6 +15,12 @@ static int gettag(Mux*, Muxrpc*);
 static void puttag(Mux*, Muxrpc*);
 static void enqueue(Mux*, Muxrpc*);
 static void dequeue(Mux*, Muxrpc*);
+static void endflush(Mux*, Muxrpc*, int);
+static void* muxwait(Mux*, Muxrpc*);
+
+/* r->p of an rpc whose request was flushed before its reply came */
+static uchar flushedmark;
+#define FLUSHED ((void*)&flushedmark)
 
 void
 muxinit(Mux *mux)
@@ -64,10 +70,14 @@ tagmuxrpc(Muxrpc *r, void *tx)
 		fprint(2, "%r\n");
 		qlock(&mux->lk);
 		dequeue(mux, r);
+		endflush(mux, r, 0);
 		puttag(mux, r);
 		qunlock(&mux->lk);
 		return -1;
 	}
+	qlock(&mux->lk);
+	r->sent = 1;
+	qunlock(&mux->lk);
 	return 0;
 }
 
@@ -95,6 +105,7 @@ muxmsgandqlock(Mux *mux, void *p)
 	r2->p = p;
 	dequeue(mux, r2);
 	rwakeup(&r2->r);
+	endflush(mux, r2, 1);
 }
 
 void
@@ -116,15 +127,30 @@ electmuxer(Mux *mux)
 void*
 muxrpc(Mux *mux, void *tx)
 {
-	int tag;
+	return muxrpcid(mux, tx, nil);
+}
+
+/*
+ * Like muxrpc, but the rpc is known as id while it waits,
+ * so that another thread can muxflush it.
+ */
+void*
+muxrpcid(Mux *mux, void *tx, void *id)
+{
 	Muxrpc *r;
-	void *p;
 
 	if((r = allocmuxrpc(mux)) == nil)
 		return nil;
-
-	if((tag = tagmuxrpc(r, tx)) < 0)
+	r->id = id;
+	if(tagmuxrpc(r, tx) < 0)
 		return nil;
+	return muxwait(mux, r);
+}
+
+static void*
+muxwait(Mux *mux, Muxrpc *r)
+{
+	void *p;
 
 	qlock(&mux->lk);
 	/* wait for our packet */
@@ -150,11 +176,91 @@ muxrpc(Mux *mux, void *tx)
 		electmuxer(mux);
 	}
 	p = r->p;
-	puttag(mux, r);
+	endflush(mux, r, 1);	/* only at eof: the reply never came */
+	if(r->flushedby != nil)
+		r->done = 1;	/* the end of the flush frees the tag */
+	else
+		puttag(mux, r);
 	qunlock(&mux->lk);
+	if(p == FLUSHED){
+		werrstr("interrupted");
+		return nil;
+	}
 	if(p == nil)
 		werrstr("unexpected eof");
 	return p;
+}
+
+/*
+ * Flush the rpc known as id, as in flush(5): send the message
+ * that mkflush(arg, tag) makes for the rpc's tag and wait for its
+ * reply, which muxflush returns.  The flushed rpc fails with
+ * "interrupted", unless its own reply arrived first.  Either way,
+ * its tag is not reused until the flush is over.
+ */
+void*
+muxflush(Mux *mux, void *id, void *(*mkflush)(void*, uint), void *arg)
+{
+	int i;
+	Muxrpc *old, *r, *w;
+	void *tx, *p;
+
+	if((r = allocmuxrpc(mux)) == nil)
+		return nil;
+	qlock(&mux->lk);
+	old = nil;
+	for(i=0; i<mux->mwait; i++){
+		w = mux->wait[i];
+		if(w && w->id == id && w->sent && !w->async && !w->done
+		&& w->p == nil && w->flushedby == nil){
+			old = w;
+			break;
+		}
+	}
+	tx = nil;
+	if(old == nil)
+		werrstr("no rpc to flush");
+	else
+		tx = mkflush(arg, old->tag);
+	if(tx == nil){
+		qunlock(&mux->lk);
+		free(r);
+		return nil;
+	}
+	old->flushedby = r;
+	r->flushing = old;
+	qunlock(&mux->lk);
+	if(tagmuxrpc(r, tx) < 0){
+		free(tx);
+		return nil;
+	}
+	p = muxwait(mux, r);
+	free(tx);
+	return p;
+}
+
+/*
+ * The flush rpc r is over.  If its message reached the server
+ * (sent), the flushed rpc gets no reply of its own after this:
+ * finish it with FLUSHED.  If its owner already returned, its
+ * tag is free only now.  Called with mux->lk held.
+ */
+static void
+endflush(Mux *mux, Muxrpc *r, int sent)
+{
+	Muxrpc *old;
+
+	if((old = r->flushing) == nil)
+		return;
+	r->flushing = nil;
+	old->flushedby = nil;
+	if(old->done)
+		puttag(mux, old);
+	else if(sent && old->p == nil){
+		old->p = FLUSHED;
+		dequeue(mux, old);
+		rwakeup(&old->r);
+	}
 }
 
 Muxrpc*
@@ -216,6 +322,8 @@ enqueue(Mux *mux, Muxrpc *r)
 static void
 dequeue(Mux *mux, Muxrpc *r)
 {
+	if(r->prev == nil)	/* not queued */
+		return;
 	r->next->prev = r->prev;
 	r->prev->next = r->next;
 	r->prev = nil;
