@@ -391,7 +391,7 @@ bldcclass(void)
 {
 	int type;
 	Rune r[NCCRUNE];
-	Rune *p, *ep, *np;
+	Rune *p, *ep, *np, *first;
 	Rune rune;
 	int quoted;
 
@@ -409,6 +409,7 @@ bldcclass(void)
 		*ep++ = '\n';
 		*ep++ = '\n';
 	}
+	first = ep;
 
 	/* parse class into a set of spans */
 	while(ep < &r[NCCRUNE-1]){
@@ -419,7 +420,7 @@ bldcclass(void)
 		if(!quoted && rune == ']')
 			break;
 		if(!quoted && rune == '-'){
-			if(ep == r){
+			if(ep == first){
 				rcerror("malformed '[]'");
 				return 0;
 			}
