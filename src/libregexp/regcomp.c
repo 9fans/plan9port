@@ -352,8 +352,12 @@ lex(int literal, int dot_type)
 {
 	int quoted;
 
+	if(literal){
+		exprp += chartorune(&yyrune, exprp);
+		return yyrune == 0 ? END : RUNE;
+	}
 	quoted = nextc(&yyrune);
-	if(literal || quoted){
+	if(quoted){
 		if(yyrune == 0)
 			return END;
 		return RUNE;
