@@ -156,15 +156,23 @@ rregexec2(Reprog *progp,	/* program to run */
 	Reljunk *j
 )
 {
-	Relist relist0[5*LISTSIZE], relist1[5*LISTSIZE];
+	int n, rv;
+	Relist *lists;
 
-	/* mark space */
-	j->relist[0] = relist0;
-	j->relist[1] = relist1;
-	j->reliste[0] = relist0 + nelem(relist0) - 2;
-	j->reliste[1] = relist1 + nelem(relist1) - 2;
-
-	return rregexec1(progp, bol, mp, ms, j);
+	/* make the lists larger until every thread fits */
+	for(n = BIGLISTSIZE;; n *= 2){
+		lists = malloc(2*n*sizeof(Relist));
+		if(lists == nil)
+			return -1;
+		j->relist[0] = lists;
+		j->relist[1] = lists + n;
+		j->reliste[0] = j->relist[0] + n - 2;
+		j->reliste[1] = j->relist[1] + n - 2;
+		rv = rregexec1(progp, bol, mp, ms, j);
+		free(lists);
+		if(rv >= 0)
+			return rv;
+	}
 }
 
 extern int
@@ -206,8 +214,5 @@ rregexec(Reprog *progp,	/* program to run */
 	rv = rregexec1(progp, bol, mp, ms, &j);
 	if(rv >= 0)
 		return rv;
-	rv = rregexec2(progp, bol, mp, ms, &j);
-	if(rv >= 0)
-		return rv;
-	return -1;
+	return rregexec2(progp, bol, mp, ms, &j);
 }
