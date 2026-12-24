@@ -62,6 +62,7 @@ struct	Reljunk
 };
 
 extern Relist*	_renewthread(Relist*, Reinst*, int, Resublist*);
+extern int	_reoldthread(Relist*, Relist*, Reinst*, Resublist*);
 extern void	_renewmatch(Resub*, int, Resublist*);
 extern Relist*	_renewemptythread(Relist*, Reinst*, int, char*);
 extern Relist*	_rrenewemptythread(Relist*, Reinst*, int, Rune*);

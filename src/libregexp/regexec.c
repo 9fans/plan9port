@@ -48,15 +48,15 @@ regexec1(Reprog *progp,	/* program to run */
 			switch(j->starttype) {
 			case RUNE:
 				p = utfrune(s, j->startchar);
-				if(p == 0 || s == j->eol)
+				if(p == 0 || (j->eol && p >= j->eol))
 					return match;
 				s = p;
 				break;
 			case BOL:
-				if(s == bol)
+				if(s == bol || *(s-1) == '\n')
 					break;
 				p = utfrune(s, '\n');
-				if(p == 0 || s == j->eol)
+				if(p == 0 || (j->eol && p >= j->eol))
 					return match;
 				s = p+1;
 				break;
@@ -132,8 +132,9 @@ regexec1(Reprog *progp,	/* program to run */
 					break;
 				case OR:
 					/* evaluate right choice later */
-					if(_renewthread(tlp, inst->u1.right, ms, &tlp->se) >= tle)
-						return -1;
+					if(!_reoldthread(tl, tlp, inst->u1.right, &tlp->se))
+						if(_renewthread(tlp, inst->u1.right, ms, &tlp->se) >= tle)
+							return -1;
 					/* efficiency: advance and re-evaluate */
 					continue;
 				case END:	/* Match! */
@@ -162,27 +163,23 @@ regexec2(Reprog *progp,	/* program to run */
 	Reljunk *j
 )
 {
-	int rv;
-	Relist *relist0, *relist1;
+	int n, rv;
+	Relist *lists;
 
-	/* mark space */
-	relist0 = malloc(BIGLISTSIZE*sizeof(Relist));
-	if(relist0 == nil)
-		return -1;
-	relist1 = malloc(BIGLISTSIZE*sizeof(Relist));
-	if(relist1 == nil){
-		free(relist0);
-		return -1;
+	/* make the lists larger until every thread fits */
+	for(n = BIGLISTSIZE;; n *= 2){
+		lists = malloc(2*n*sizeof(Relist));
+		if(lists == nil)
+			return -1;
+		j->relist[0] = lists;
+		j->relist[1] = lists + n;
+		j->reliste[0] = j->relist[0] + n - 2;
+		j->reliste[1] = j->relist[1] + n - 2;
+		rv = regexec1(progp, bol, mp, ms, j);
+		free(lists);
+		if(rv >= 0)
+			return rv;
 	}
-	j->relist[0] = relist0;
-	j->relist[1] = relist1;
-	j->reliste[0] = relist0 + BIGLISTSIZE - 2;
-	j->reliste[1] = relist1 + BIGLISTSIZE - 2;
-
-	rv = regexec1(progp, bol, mp, ms, j);
-	free(relist0);
-	free(relist1);
-	return rv;
 }
 
 extern int
@@ -224,8 +221,5 @@ regexec(Reprog *progp,	/* program to run */
 	rv = regexec1(progp, bol, mp, ms, &j);
 	if(rv >= 0)
 		return rv;
-	rv = regexec2(progp, bol, mp, ms, &j);
-	if(rv >= 0)
-		return rv;
-	return -1;
+	return regexec2(progp, bol, mp, ms, &j);
 }

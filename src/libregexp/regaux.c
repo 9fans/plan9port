@@ -56,6 +56,19 @@ _renewthread(Relist *lp,	/* _relist to add to */
 }
 
 /*
+ * report whether a thread at ip has run, between lp and ep, for a
+ * match that starts no later than sep's. Another would repeat it.
+ */
+extern int
+_reoldthread(Relist *lp, Relist *ep, Reinst *ip, Resublist *sep)
+{
+	for(; lp<ep; lp++)
+		if(lp->inst == ip && lp->se.m[0].s.sp <= sep->m[0].s.sp)
+			return 1;
+	return 0;
+}
+
+/*
  * same as renewthread, but called with
  * initial empty start pointer.
  */

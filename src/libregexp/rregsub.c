@@ -27,7 +27,7 @@ rregsub(Rune *sp,	/* source string */
 			case '8':
 			case '9':
 				i = *sp-'0';
-				if(mp!=0 && mp[i].s.rsp != 0 && ms>i)
+				if(mp!=0 && ms>i && mp[i].s.rsp != 0)
 					for(ssp = mp[i].s.rsp;
 					     ssp < mp[i].e.rep;
 					     ssp++)
@@ -47,7 +47,7 @@ rregsub(Rune *sp,	/* source string */
 				break;
 			}
 		}else if(*sp == '&'){
-			if(mp!=0 && mp[0].s.rsp != 0 && ms>0)
+			if(mp!=0 && ms>0 && mp[0].s.rsp != 0)
 				for(ssp = mp[0].s.rsp;
 				     ssp < mp[0].e.rep; ssp++)
 					if(dp < ep)
