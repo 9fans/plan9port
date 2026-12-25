@@ -50,7 +50,7 @@ fsinit(int fd)
 	muxinit(&fs->mux);
 
 	strcpy(fs->version, "9P2000");
-	if((n = fsversion(fs, 8192+IOHDRSZ, fs->version, sizeof fs->version)) < 0){
+	if((n = fsversion(fs, DEFMSIZE, fs->version, sizeof fs->version)) < 0){
 		werrstr("fsversion: %r");
 		_fsunmount(fs);
 		return nil;

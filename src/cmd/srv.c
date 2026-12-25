@@ -128,7 +128,7 @@ xauth(void)
 	tx.type = Tversion;
 	tx.tag = NOTAG;
 	tx.version = "9P2000";
-	tx.msize = 8192;
+	tx.msize = DEFMSIZE;
 	do9p(&tx, &rx);
 	if(rx.type == Rerror)
 		sysfatal("Tversion: %s", rx.ename);

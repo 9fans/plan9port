@@ -76,6 +76,7 @@ struct	Fcall
 #define	NOFID		(u32int)~0U	/* Dummy fid */
 #define	NOUID		(-1)	/* Dummy uid */
 #define	IOHDRSZ		24	/* ample room for Twrite/Rread header (iounit) */
+#define DEFMSIZE  (128*1024+IOHDRSZ) /* the default FUSE limit on Linux: 32 pages, assuming 4K pages & a common write chunk size */
 
 enum
 {
