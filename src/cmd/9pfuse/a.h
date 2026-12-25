@@ -42,7 +42,7 @@ extern char *fusemtpt;
 
 void		freefusemsg(FuseMsg *m);
 int		fusefmt(Fmt*);
-void		initfuse(char *mtpt);
+void		initfuse(char *mtpt, int maxwrite);
 void	waitfuse(void);
 FuseMsg*	readfusemsg(void);
 void		replyfuse(FuseMsg *m, void *arg, int narg);

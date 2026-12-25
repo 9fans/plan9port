@@ -280,7 +280,7 @@ unmountatexit(void)
 }
 
 void
-initfuse(char *mtpt)
+initfuse(char *mtpt, int maxwrite)
 {
 	FuseMsg *m;
 	struct fuse_init_in *tx;
@@ -288,11 +288,14 @@ initfuse(char *mtpt)
 
 	fusemtpt = mtpt;
 
+	fusemaxwrite = maxwrite;
+	if (fusemaxwrite < getpagesize())
+		fusemaxwrite = getpagesize();
+
 	/*
 	 * The 4096 is for the message headers.
 	 * It's a lot, but it's what the FUSE libraries ask for.
 	 */
-	fusemaxwrite = getpagesize();
 	fusebufsize = 4096 + fusemaxwrite;
 
 	if((fusefd = mountfuse(mtpt)) < 0)

@@ -50,7 +50,7 @@ fsinit(int fd)
 	muxinit(&fs->mux);
 
 	strcpy(fs->version, "9P2000");
-	if((n = fsversion(fs, 8192, fs->version, sizeof fs->version)) < 0){
+	if((n = fsversion(fs, DEFMSIZE, fs->version, sizeof fs->version)) < 0){
 		werrstr("fsversion: %r");
 		_fsunmount(fs);
 		return nil;
@@ -64,6 +64,12 @@ fsroot(CFsys *fs)
 {
 	/* N.B. no incref */
 	return fs->root;
+}
+
+int
+fsmsize(CFsys *fs)
+{
+  return fs->msize;
 }
 
 CFsys*
