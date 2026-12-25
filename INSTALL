@@ -74,7 +74,7 @@ esac
 
 echo "egrep='$egrep'" >>$PLAN9/config
 
-(
+{ (
 if [ `uname` = SunOS ]; then
 	# On Solaris x86, uname -p cannot be trusted.
 	echo "* Running on Solaris: checking architecture..."
@@ -221,5 +221,10 @@ if $doinstall; then
 	echo '	PATH=$PATH:$PLAN9/bin'
 	echo "	export PATH"
 fi
-) 2>&1 | tee install.log | $awk -f $PLAN9/dist/isum.awk -v 'copy='install.sum
+); echo $? >$PLAN9/install.status; } 2>&1 | tee install.log | $awk -f $PLAN9/dist/isum.awk -v 'copy='install.sum
+
+# The exit status of the pipeline is that of awk.
+status=`cat install.status`
+rm -f install.status
+exit $status
 
