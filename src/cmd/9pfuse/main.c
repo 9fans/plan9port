@@ -132,7 +132,7 @@ threadmain(int argc, char **argv)
 	setsid();	/* won't be able to use console, but can't be interrupted */
 
 	init9p(argv[0], aname);
-	initfuse(argv[1]);
+	initfuse(argv[1], fsmsize(fsys)-IOHDRSZ);
 
 	fusechan = chancreate(sizeof(void*), 0);
 	proccreate(fusedispatch, nil, STACK);

@@ -16,6 +16,7 @@ CFsys *fsinit(int);
 CFsys *fsmount(int, char*);
 
 int fsversion(CFsys*, int, char*, int);
+int fsmsize(CFsys*);
 CFid *fsauth(CFsys*, char*, char*);
 CFid *fsattach(CFsys*, CFid*, char*, char*);
 CFid *fsopen(CFsys*, char*, int);
