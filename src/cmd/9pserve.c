@@ -1220,7 +1220,7 @@ read9ppkt(Ioproc *io, int fd)
 	if(n != 4)
 		return nil;
 	n = GBIT32(buf);
-	if(n > MAXMSGSIZE)
+	if(n <= BIT32SZ || n > MAXMSGSIZE)
 		return nil;
 	pkt = emalloc(n);
 	PBIT32(pkt, n);
