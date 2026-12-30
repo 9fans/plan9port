@@ -770,25 +770,25 @@ rtn:
 void storeword(Tchar c, int w)
 {
 	Tchar *nword;
-	uintptr savp;
+	Tchar *savp;
 	int i;
 
 	if (wordp >= word + wdsize - 2) {
 		wdsize += WDSIZE;
-		savp = (uintptr)word;
+		savp = word;
 		if ((nword = (Tchar *)realloc((char *)word, wdsize * sizeof(Tchar))) != NULL) {
 			word = nword;
 			if (wordp)
-				wordp = word + ((uintptr)wordp - savp);
+				wordp = word + (wordp - savp);
 			if (pendw)
-				pendw = word + ((uintptr)pendw - savp);
+				pendw = word + (pendw - savp);
 			if (wdstart)
-				wdstart = word + ((uintptr)wdstart - savp);
+				wdstart = word + (wdstart - savp);
 			if (wdend)
-				wdend = word + ((uintptr)wdend - savp);
+				wdend = word + (wdend - savp);
 			for (i = 0; i < NHYP; i++)
 				if (hyptr[i])
-					hyptr[i] = word + ((uintptr)hyptr[i] - savp);
+					hyptr[i] = word + (hyptr[i] - savp);
 		} else {
 			if (over) {
 				return;

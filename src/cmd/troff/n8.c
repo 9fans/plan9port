@@ -258,7 +258,7 @@ mark:
 			hyend = w - 1;
 			if (*s0 & 0100)	/* 0100 used in suftab to encode something too */
 				continue;
-			if (!chkvow(w))
+			if (!chkvow(w) || hyp >= hyptr + NHYP - 1)
 				return(0);
 			*hyp++ = w;
 		}
@@ -337,7 +337,7 @@ again:
 		}
 	}
 	hyend = nhyend;
-	if (maxval > thresh)
+	if (maxval > thresh && hyp < hyptr + NHYP - 1)
 		*hyp++ = maxw;
 	goto again;
 }
@@ -385,7 +385,7 @@ int texhyphen(void)
 
 static int texit(Tchar *start, Tchar *end)	/* hyphenate as in tex, return # found */
 {
-	int nw, i, k, equal, cnt[500];
+	int nw, i, k, equal, cnt[500+1];
 	char w[500+1], *np, *pp, *wp, *xpp, *xwp;
 
 	w[0] = '.';
