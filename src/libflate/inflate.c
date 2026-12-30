@@ -641,10 +641,18 @@ hdecsym(Input *in, Huff *h, int nb)
 {
 	long c;
 
+	if(nb < 0){
+		in->error = FlateCorrupted;
+		return -1;
+	}
 	if((nb & 0xff) == 0xff)
 		nb = nb >> 8;
 	else
 		nb = nb & 0xff;
+	if(nb > h->maxbits){
+			in->error = FlateCorrupted;
+			return -1;
+	}
 	for(; nb <= h->maxbits; nb++){
 		if(in->nbits<nb && !sregfill(in, nb))
 			return -1;
