@@ -265,7 +265,7 @@ void
 pushand(Inst *f, Inst *l)
 {
 	if(andp >= &andstack[NSTACK])
-		error("operand stack overflow");
+		regerror("expression too deeply nested");
 	andp->first = f;
 	andp->last = l;
 	andp++;
@@ -275,7 +275,7 @@ void
 pushator(int t)
 {
 	if(atorp >= &atorstack[NSTACK])
-		error("operator stack overflow");
+		regerror("expression too deeply nested");
 	*atorp++=t;
 	if(cursubid >= NRange)
 		*subidp++= -1;
