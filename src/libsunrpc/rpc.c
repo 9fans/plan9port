@@ -480,13 +480,16 @@ Err:
 int
 sunvaropaqueunpack(uchar *a, uchar *ea, uchar **pa, uchar **dat, u32int *ndat, u32int max)
 {
+	u32int nn;
+
 	if(sunuint32unpack(a, ea, &a, ndat) < 0
 	|| *ndat > max)
 		goto Err;
-	*dat = a;
-	a += (*ndat+3)&~3;
-	if(a > ea)
+	nn = (*ndat+3)&~3;
+	if(nn < *ndat || ea - a < nn)
 		goto Err;
+	*dat = a;
+	a += nn;
 	*pa = a;
 	return 0;
 
