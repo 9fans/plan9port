@@ -306,10 +306,16 @@ plumbunpackpartial(char *buf, int n, int *morep)
 	i = plumbline(&m->type, buf, i, n, &bad);
 	attr = nil;
 	i = plumbline(&attr, buf, i, n, &bad);
-	m->attr = plumbunpackattr(attr);
-	free(attr);
 	ntext = nil;
 	i = plumbline(&ntext, buf, i, n, &bad);
+	if(bad){
+		free(attr);
+		free(ntext);
+		plumbfree(m);
+		return nil;
+	}
+	m->attr = plumbunpackattr(attr);
+	free(attr);
 	m->ndata = atoi(ntext);
 	if(m->ndata != n-i){
 		bad = 1;
