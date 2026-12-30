@@ -250,7 +250,7 @@ void
 pushand(Inst *f, Inst *l)
 {
 	if(andp >= &andstack[NSTACK])
-		cant("operand stack overflow");
+		regerror(Etoodeep);
 	andp->first = f;
 	andp->last = l;
 	andp++;
@@ -260,7 +260,7 @@ void
 pushator(int t)
 {
 	if(atorp >= &atorstack[NSTACK])
-		cant("operator stack overflow");
+		regerror(Etoodeep);
 	*atorp++=t;
 	if(cursubid >= NSUBEXP)
 		*subidp++= -1;
