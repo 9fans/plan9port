@@ -107,6 +107,20 @@ flushmerge(void)
 	merge.nbuf = 0;
 }
 
+/*
+ * forget a change to f that is still being merged,
+ * so that a later command does not apply it
+ */
+void
+dropmerge(File *f)
+{
+	if(merge.f != f)
+		return;
+	merge.f = nil;
+	merge.n = 0;
+	merge.nbuf = 0;
+}
+
 void
 mergeextend(File *f, uint p0)
 {

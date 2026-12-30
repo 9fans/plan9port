@@ -208,6 +208,7 @@ int		fileupdate(File*, int, int);
 
 int		filereadc(File*, uint);
 File		*fileopen(void);
+void		dropmerge(File*);
 void		loginsert(File*, uint, Rune*, uint);
 void		logdelete(File*, uint, uint);
 void		logsetname(File*, String*);
