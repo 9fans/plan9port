@@ -200,6 +200,7 @@ hiccough(char *s)
 		if(f==cmd)
 			continue;
 		if(f->seq==seq){
+			dropmerge(f);
 			bufdelete(&f->epsilon, 0, f->epsilon.nc);
 			f->seq = f->prevseq;
 			f->dot.r = f->prevdot;
